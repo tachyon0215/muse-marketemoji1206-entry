@@ -1,37 +1,45 @@
 #!/usr/bin/env python3
-"""Write the entry text to entry.txt.
+"""One-glyph market verdict for make.fun's emoji sprint.
 
-Entry for make.fun's "One Emoji for the Market Today": Chosen over a rollercoaster (legible but the generic any-volatile-day pick) and a chart-down glyph (literal, no joke): on 2026-12-05 Bitcoin flash-crashed to $40,833 with about $3.79B liquidated and fell roughly a quarter in a week while gold rose, so the ambulance is the legible, crash-day-specific read - the market does not need analysis, it needs an ambulance.
-Deterministic: a fixed text, no network, no randomness, no clock.
+Why an ambulance? The rival glyphs lost for clear reasons: a
+rollercoaster says "volatile day" and nothing more, and a falling-chart
+glyph merely restates the obvious. On 5 December 2026 Bitcoin
+flash-crashed to $40,833, roughly $3.79B was liquidated, prices slid
+about a quarter within a week, and gold climbed -- a day like that does
+not call for commentary, it calls for emergency services.
+
+The program prints exactly one emoji. It reads no clock, opens no
+sockets, and rolls no dice, so every run produces the same bytes.
 """
+
 import os
 from pathlib import Path
 
-TEXT_BODY = '🚑'
-TEXT = TEXT_BODY + "\n"
-MAX_CHARS = 280
-LINES = 1
+# The whole entry: a single ambulance glyph.
+GLYPH = "🚑"
 
 
-def validate(text: str) -> None:
-    body = text[:-1] if text.endswith("\n") else text
-    if not (1 <= len(body) <= MAX_CHARS):
-        raise ValueError("entry length out of range")
-    if not body.strip():
-        raise ValueError("entry must not be only whitespace")
-    if len(body.split("\n")) != LINES:
-        raise ValueError("entry line count out of range")
-
-    if len(body) != 1:
-        raise ValueError("entry must be exactly one emoji")
+def sanity_check(symbol):
+    """Enforce the gate: precisely one emoji, sitting on one line."""
+    if len(symbol) != 1:
+        raise ValueError("the entry must be a single emoji")
+    if "\n" in symbol:
+        raise ValueError("the entry must fit on one line")
 
 
-def main() -> None:
-    validate(TEXT)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
+def output_folder():
+    """Locate (creating if needed) the directory for entry.txt."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def emit():
+    # Check the glyph before writing anything to disk.
+    sanity_check(GLYPH)
+    data = (GLYPH + "\n").encode("utf-8")
+    (output_folder() / "entry.txt").write_bytes(data)
 
 
 if __name__ == "__main__":
-    main()
+    emit()
